@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>콘솔 계산기</title>
+</head>
+<body>
+  <h1>콘솔 계산기</h1>
+  <p>개발자 도구의 Console에서 start()를 입력하세요.</p>
+  <script>
+    // 곱셈과 나눗셈을 덧셈과 뺄셈보다 먼저 계산합니다.
+    function calculate(expression) {
+      const input = expression.replace(/\s/g, "");
+      let position = 0;
+
+      function readNumber() {
+        const sign = input[position];
+        if (sign === "+" || sign === "-") {
+          position++;
+          const value = readNumber();
+          return sign === "-" ? -value : value;
+        }
+        if (input[position] === "(") {
+          position++;
+          const value = readSum();
+          if (input[position] !== ")") throw new Error("닫는 괄호가 필요합니다.");
+          position++;
+          return value;
+        }
+        const match = input.slice(position).match(/^(?:\d+(?:\.\d*)?|\.\d+)/);
+        if (!match) throw new Error("숫자를 입력해 주세요.");
+        position += match[0].length;
+        return Number(match[0]);
+      }
+
+      function readProduct() {
+        let value = readNumber();
+        while (input[position] === "*" || input[position] === "/") {
+          const operator = input[position++];
+          const next = readNumber();
+          if (operator === "/" && next === 0) throw new Error("0으로 나눌 수 없습니다.");
+          value = operator === "*" ? value * next : value / next;
+        }
+        return value;
+      }
+
+      function readSum() {
+        let value = readProduct();
+        while (input[position] === "+" || input[position] === "-") {
+          const operator = input[position++];
+          const next = readProduct();
+          value = operator === "+" ? value + next : value - next;
+        }
+        return value;
+      }
+
+      const result = readSum();
+      if (position !== input.length) throw new Error("계산식을 확인해 주세요.");
+      if (!Number.isFinite(result)) throw new Error("계산 결과가 너무 큽니다.");
+      return result;
+    }
+
+    function start() {
+      const expression = prompt("계산식을 입력하세요. 예: 10 + 2 * 3");
+      if (expression === null) {
+        console.log("계산을 취소했습니다.");
+        return;
+      }
+      try {
+        const result = calculate(expression);
+        console.log(expression + " = " + result);
+        return result;
+      } catch (error) {
+        console.error(error.message);
+      }
+    }
+  </script>
+</body>
+</html>
